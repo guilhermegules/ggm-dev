@@ -1,0 +1,157 @@
+---
+import BaseHead from "@components/BaseHead.astro";
+import Giscus from "@components/Giscus.astro";
+import { SITE_DESCRIPTION } from "../../consts";
+---
+
+<!doctype html>
+<html lang="pt-br" data-accent="mint">
+  <head>
+    <BaseHead title="Artigo • Guilherme Gules" description={SITE_DESCRIPTION} />
+  </head>
+
+  <body class="cin-body flex flex-col min-h-screen">
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <div class="mb-4">
+        <a href="/blog" class="cin-btn py-2 px-3 text-xs inline-flex items-center gap-1.5">
+          &larr; Voltar para os artigos
+        </a>
+      </div>
+
+      <article class="cin-window-card">
+        <header class="cin-titlebar">
+          <div class="cin-titlebar-left">
+            <span class="cin-titlebar-icon">📄</span>
+          </div>
+          <div class="cin-titlebar-center">
+            <span id="post-titlebar" class="cin-titlebar-title truncate max-w-xs sm:max-w-md">
+              Carregando artigo...
+            </span>
+          </div>
+          <div class="cin-titlebar-right">
+            <div class="cin-window-controls hidden sm:flex">
+              <a href="/blog" class="cin-win-btn cin-win-btn-close" aria-label="Fechar" title="Voltar para os artigos">
+                <svg viewBox="0 0 12 12"><path d="M3 3L9 9M9 3L3 9"></path></svg>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <div class="p-6 md:p-10 bg-[var(--cin-bg-base)]">
+          <div id="post-status" class="text-sm text-[var(--cin-fg-dim)] py-6">
+            Carregando artigo...
+          </div>
+
+          <div id="post-container" class="hidden">
+            <header class="mb-8 pb-6 border-b border-[var(--cin-separator)]">
+              <div id="post-meta" class="flex flex-wrap items-center gap-2 mb-3"></div>
+              <h1 id="post-title" class="text-2xl sm:text-3xl md:text-4xl font-bold leading-tight mb-3"></h1>
+              <p id="post-summary" class="text-base sm:text-lg text-[var(--cin-fg-dim)] m-0 leading-relaxed hidden"></p>
+            </header>
+
+            <div id="post-content" class="prose cin-markdown-body max-w-none text-base leading-relaxed"></div>
+
+            <footer class="mt-8 pt-4 border-t border-[var(--cin-separator)]">
+              <span class="text-xs text-[var(--cin-fg-subtle)]">
+                Escrito por Guilherme Gules Moreira
+              </span>
+            </footer>
+          </div>
+        </div>
+      </article>
+
+      <section class="mt-12 pt-8 border-t border-[var(--cin-separator)]">
+        <div class="flex items-center gap-2 mb-6">
+          <span class="text-xl">💬</span>
+          <h3 class="text-xl font-bold m-0 text-[var(--cin-fg-base)]">Comentários</h3>
+        </div>
+        <div class="cin-box p-4 md:p-6 bg-[var(--cin-bg-surface)] rounded-lg">
+          <Giscus />
+        </div>
+      </section>
+    </main>
+
+    <script>
+      import DOMPurify from "dompurify";
+      import { marked } from "marked";
+      import type { BlogPost } from "@blog/shared";
+      import { extractSlugFromLocation, formatPostDate } from "../../utils/blog_helpers";
+
+      const statusEl = document.getElementById("post-status");
+      const containerEl = document.getElementById("post-container");
+      const titlebarEl = document.getElementById("post-titlebar");
+      const metaEl = document.getElementById("post-meta");
+      const titleEl = document.getElementById("post-title");
+      const summaryEl = document.getElementById("post-summary");
+      const contentEl = document.getElementById("post-content");
+
+      function showError(message: string): void {
+        if (statusEl) {
+          statusEl.textContent = message;
+          statusEl.classList.remove("hidden");
+        }
+        if (titlebarEl) {
+          titlebarEl.textContent = "Artigo não encontrado";
+        }
+      }
+
+      async function loadPost(): Promise<void> {
+        const slug = extractSlugFromLocation(window.location.pathname, window.location.search);
+        if (!slug) {
+          showError("Artigo não especificado.");
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/posts?slug=${encodeURIComponent(slug)}`);
+          if (response.status === 404) {
+            showError("Artigo não encontrado.");
+            return;
+          }
+          if (!response.ok) {
+            showError("Não foi possível carregar o artigo no momento.");
+            return;
+          }
+
+          const post = (await response.json()) as BlogPost;
+          document.title = `${post.title} • Guilherme Gules`;
+
+          if (titlebarEl) {
+            titlebarEl.textContent = post.title;
+          }
+          if (titleEl) {
+            titleEl.textContent = post.title;
+          }
+          if (summaryEl && post.summary) {
+            summaryEl.textContent = post.summary;
+            summaryEl.classList.remove("hidden");
+          }
+          if (metaEl) {
+            const dateBadge = document.createElement("span");
+            dateBadge.className = "cin-badge";
+            dateBadge.textContent = formatPostDate(post.publishedAt);
+            metaEl.appendChild(dateBadge);
+
+            for (const tag of post.tags) {
+              const tagEl = document.createElement("span");
+              tagEl.className = "text-xs px-2 py-0.5 rounded bg-[var(--cin-bg-alt)] text-[var(--cin-fg-dim)]";
+              tagEl.textContent = tag;
+              metaEl.appendChild(tagEl);
+            }
+          }
+          if (contentEl) {
+            const rawHtml = await marked.parse(post.content || "");
+            contentEl.innerHTML = DOMPurify.sanitize(rawHtml);
+          }
+
+          statusEl?.classList.add("hidden");
+          containerEl?.classList.remove("hidden");
+        } catch {
+          showError("Não foi possível carregar o artigo no momento.");
+        }
+      }
+
+      void loadPost();
+    </script>
+  </body>
+</html>
