@@ -1,0 +1,34 @@
+{
+  "hosting": {
+    "public": "apps/web/dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/posts",
+        "function": {
+          "functionId": "getPosts",
+          "region": "southamerica-east1"
+        }
+      },
+      {
+        "source": "/blog/*",
+        "destination": "/blog/post/index.html"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "functions": {
+    "source": "apps/api",
+    "codebase": "default",
+    "predeploy": [
+      "pnpm --filter api... build"
+    ]
+  }
+}
