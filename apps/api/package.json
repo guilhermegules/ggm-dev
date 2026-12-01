@@ -1,0 +1,26 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --outfile=dist/index.js --external:firebase-functions --external:firebase-admin",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/getPosts.test.ts"
+  },
+  "dependencies": {
+    "@notionhq/client": "^2.3.0",
+    "firebase-admin": "^13.2.0",
+    "firebase-functions": "^6.3.2",
+    "notion-to-md": "^3.1.1"
+  },
+  "devDependencies": {
+    "@blog/shared": "workspace:*",
+    "@types/node": "^22.14.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.0"
+  }
+}
