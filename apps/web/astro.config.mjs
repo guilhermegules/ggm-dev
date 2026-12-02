@@ -13,6 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // https://astro.build/config
 export default defineConfig({
   site: 'https://example.com',
+  output: 'static',
   integrations: [mdx(), sitemap(), react()],
   vite: {
     resolve: {
@@ -24,5 +25,14 @@ export default defineConfig({
       },
     },
     plugins: [tailwindcss()],
+    server: {
+      proxy: {
+        '/api/posts': {
+          target: 'http://127.0.0.1:5001/ggm-dev-blog/southamerica-east1/getPosts',
+          changeOrigin: true,
+          rewrite: (p) => p.replace(/^\/api\/posts/, ''),
+        },
+      },
+    },
   },
 });
