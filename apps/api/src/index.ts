@@ -1,7 +1,7 @@
 import { Client } from '@notionhq/client';
 import { NotionToMarkdown } from 'notion-to-md';
 import { onRequest } from 'firebase-functions/v2/https';
-import { defineSecret } from 'firebase-functions/params';
+import { defineSecret, defineString } from 'firebase-functions/params';
 import { isFullPage } from './notion_mapper.js';
 import {
   PostService,
@@ -10,7 +10,7 @@ import {
 } from './post_service.js';
 
 const notionToken = defineSecret('NOTION_TOKEN');
-const DEFAULT_DATABASE_ID = '42820184f9e581818428f5aba535248c';
+const notionDatabaseId = defineString('NOTION_DATABASE_ID');
 
 function createNotionGateway(token: string): NotionPostGateway {
   const notion = new Client({ auth: token });
@@ -59,9 +59,9 @@ export const getPosts = onRequest(
     secrets: [notionToken],
   },
   async (req, res) => {
-    const databaseId = process.env.NOTION_DATABASE_ID || DEFAULT_DATABASE_ID;
-    const gateway = createNotionGateway(notionToken.value());
-    const postService = new PostService(gateway, databaseId);
-    await handleGetPostsRequest(req, res, postService);
+    await handleGetPostsRequest(req, res, () => {
+      const gateway = createNotionGateway(notionToken.value());
+      return new PostService(gateway, notionDatabaseId.value());
+    });
   },
 );
