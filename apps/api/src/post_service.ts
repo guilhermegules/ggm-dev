@@ -24,10 +24,20 @@ export interface HttpResponseLike {
 }
 
 export class PostService {
+  private readonly databaseId: string;
+
   constructor(
     private readonly gateway: NotionPostGateway,
-    private readonly databaseId: string,
-  ) {}
+    databaseId: string,
+  ) {
+    const normalizedDatabaseId = databaseId.trim();
+    if (!normalizedDatabaseId) {
+      throw new Error(
+        'Missing required environment variable: NOTION_DATABASE_ID',
+      );
+    }
+    this.databaseId = normalizedDatabaseId;
+  }
 
   async listPublishedPosts(): Promise<PostsListResponse> {
     const pages = await this.gateway.listPublishedPages(this.databaseId);
@@ -54,7 +64,7 @@ export class PostService {
 export async function handleGetPostsRequest(
   req: HttpRequestLike,
   res: HttpResponseLike,
-  postService: PostService,
+  postService: PostService | (() => PostService),
 ): Promise<void> {
   if (req.method !== 'GET') {
     res.status(405).json({
@@ -67,11 +77,13 @@ export async function handleGetPostsRequest(
   res.set('Cache-Control', 'public, max-age=60, s-maxage=120');
 
   try {
+    const resolvedService =
+      typeof postService === 'function' ? postService() : postService;
     const slugParam =
       typeof req.query.slug === 'string' ? req.query.slug.trim() : '';
 
     if (slugParam) {
-      const post = await postService.getPublishedPostBySlug(slugParam);
+      const post = await resolvedService.getPublishedPostBySlug(slugParam);
       if (!post) {
         res.status(404).json({
           error: 'NOT_FOUND',
@@ -84,7 +96,7 @@ export async function handleGetPostsRequest(
       return;
     }
 
-    const payload = await postService.listPublishedPosts();
+    const payload = await resolvedService.listPublishedPosts();
     res.status(200).json(payload);
   } catch (err) {
     const message =

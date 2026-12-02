@@ -278,4 +278,33 @@ describe('handleGetPostsRequest', () => {
       message: 'Notion unavailable',
     });
   });
+
+  it('returns 500 INTERNAL_SERVER_ERROR when database ID is missing or blank without querying Notion', async () => {
+    let gatewayCalls = 0;
+    const gateway: NotionPostGateway = {
+      async listPublishedPages() {
+        gatewayCalls += 1;
+        return [];
+      },
+      async findPublishedPageBySlug() {
+        gatewayCalls += 1;
+        return null;
+      },
+      async renderPageMarkdown() {
+        gatewayCalls += 1;
+        return '';
+      },
+    };
+    const req = { method: 'GET', query: {} };
+    const res = createMockResponse();
+
+    await handleGetPostsRequest(req, res, () => new PostService(gateway, '   '));
+
+    assert.equal(res.statusCode, 500);
+    assert.deepEqual(res.body, {
+      error: 'INTERNAL_SERVER_ERROR',
+      message: 'Missing required environment variable: NOTION_DATABASE_ID',
+    });
+    assert.equal(gatewayCalls, 0);
+  });
 });
