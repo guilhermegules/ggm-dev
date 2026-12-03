@@ -1,29 +1,26 @@
 import React, { useState, useEffect, useCallback } from "react";
-import type { BlogPostData, WindowItem } from "./types";
+import type { WindowItem } from "./types";
 import CinnamonDesktopPresenter from "./CinnamonDesktopPresenter";
 import { useWindowManager } from "./hooks/useWindowManager";
 import { useWindowDrag } from "./hooks/useWindowDrag";
 import { useTheme } from "./hooks/useTheme";
 import { useClock } from "./hooks/useClock";
+import { usePosts } from "./hooks/usePosts";
 
 interface CinnamonDesktopProps {
-  posts: BlogPostData[];
   initialWindow?: string;
   initialPostSlug?: string;
   desktopShortcuts?: React.ReactNode;
   aboutWindow?: React.ReactNode;
-  blogWindow?: React.ReactNode;
   settingsWindow?: React.ReactNode;
   linksWindow?: React.ReactNode;
 }
 
 export default function CinnamonDesktop({
-  posts,
   initialWindow,
   initialPostSlug,
   desktopShortcuts,
   aboutWindow,
-  blogWindow,
   settingsWindow,
   linksWindow,
 }: CinnamonDesktopProps) {
@@ -47,6 +44,7 @@ export default function CinnamonDesktop({
 
   const { isDark, toggleTheme } = useTheme();
   const clockTime = useClock();
+  const { posts, status } = usePosts();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState("");
@@ -59,6 +57,7 @@ export default function CinnamonDesktop({
 
   useEffect(() => {
     if (initialPostSlug) {
+      if (status !== "ready") return;
       const found = posts.find((p) => p.id === initialPostSlug);
       if (found) {
         openPostWindow(found);
@@ -66,7 +65,14 @@ export default function CinnamonDesktop({
     } else if (initialWindow) {
       openWindow(initialWindow);
     }
-  }, [initialWindow, initialPostSlug, posts, openPostWindow, openWindow]);
+  }, [
+    initialWindow,
+    initialPostSlug,
+    posts,
+    status,
+    openPostWindow,
+    openWindow,
+  ]);
 
   const showNotification = useCallback((title: string, text: string, icon = "🌿") => {
     setNotification({ visible: true, title, text, icon });
@@ -99,6 +105,7 @@ export default function CinnamonDesktop({
       windows={windows}
       activeWindowId={activeWindowId}
       posts={posts}
+      status={status}
       isMenuOpen={isMenuOpen}
       menuSearch={menuSearch}
       clockTime={clockTime}
@@ -106,7 +113,6 @@ export default function CinnamonDesktop({
       notification={notification}
       desktopShortcuts={desktopShortcuts}
       aboutWindow={aboutWindow}
-      blogWindow={blogWindow}
       settingsWindow={settingsWindow}
       linksWindow={linksWindow}
       onBringToFront={bringToFront}

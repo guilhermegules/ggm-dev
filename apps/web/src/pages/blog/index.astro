@@ -51,7 +51,8 @@ import { SITE_DESCRIPTION } from "../../consts";
     </main>
 
     <script>
-      import type { BlogPost, PostsListResponse } from "@blog/shared";
+      import type { BlogPost } from "@blog/shared";
+      import { postsApi } from "../../utils/api";
       import { formatPostDate } from "../../utils/blog_helpers";
 
       const statusEl = document.getElementById("posts-status");
@@ -101,12 +102,7 @@ import { SITE_DESCRIPTION } from "../../consts";
         if (!statusEl || !listEl) return;
 
         try {
-          const response = await fetch("/api/posts");
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-
-          const data = (await response.json()) as PostsListResponse;
+          const data = await postsApi.list();
           const posts = Array.isArray(data.posts) ? data.posts : [];
 
           if (posts.length === 0) {

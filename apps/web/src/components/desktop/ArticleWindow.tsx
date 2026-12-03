@@ -1,36 +1,59 @@
-import React, { useMemo, useState } from "react";
-import type { BlogPostData } from "./types";
-import "../../utils/giscus";
+import React, { useEffect, useState } from 'react';
+import DOMPurify from 'dompurify';
+import { marked } from 'marked';
+import type { BlogPostData } from './types';
+import { postsApi } from '../../utils/api';
+import '../../utils/giscus';
 
 interface ArticleWindowProps {
   post: BlogPostData;
   onClose?: () => void;
 }
 
+type ContentStatus = 'loading' | 'ready' | 'error';
+
 export default function ArticleWindow({ post }: ArticleWindowProps) {
   const [copied, setCopied] = useState(false);
+  const [contentHtml, setContentHtml] = useState('');
+  const [contentStatus, setContentStatus] = useState<ContentStatus>('loading');
   const sharePath = `/blog/${post.id}`;
 
-  const contentHtml = useMemo(() => {
-    if (post.html) {
-      return post.html;
-    }
+  useEffect(() => {
+    let cancelled = false;
 
-    if (typeof document !== "undefined") {
-      const tpl = document.querySelector<HTMLTemplateElement>(
-        `template[data-post-template="${post.id}"]`
-      );
-      if (tpl?.innerHTML) {
-        return tpl.innerHTML;
-      }
-    }
+    setContentStatus('loading');
+    setContentHtml('');
 
-    return "<p>Conteúdo do artigo indisponível.</p>";
-  }, [post.id, post.html]);
+    postsApi
+      .getBySlug(post.id)
+      .then(async (fullPost) => {
+        if (cancelled) return;
+
+        if (!fullPost) {
+          setContentStatus('error');
+          return;
+        }
+
+        const rawHtml = await marked.parse(fullPost.content || '');
+        if (cancelled) return;
+
+        setContentHtml(DOMPurify.sanitize(rawHtml));
+        setContentStatus('ready');
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setContentStatus('error');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [post.id]);
 
   const handleCopyLink = async () => {
     const url =
-      typeof window !== "undefined"
+      typeof window !== 'undefined'
         ? new URL(sharePath, window.location.origin).toString()
         : sharePath;
 
@@ -70,10 +93,24 @@ export default function ArticleWindow({ post }: ArticleWindowProps) {
           )}
         </header>
 
-        <div
-          className="prose cin-markdown-body max-w-none text-base leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: contentHtml }}
-        />
+        {contentStatus === 'loading' && (
+          <p className="text-sm text-[var(--cin-fg-dim)] py-6">
+            Carregando conteúdo...
+          </p>
+        )}
+
+        {contentStatus === 'error' && (
+          <p className="text-sm text-[var(--cin-fg-dim)] py-6">
+            Não foi possível carregar o conteúdo do artigo.
+          </p>
+        )}
+
+        {contentStatus === 'ready' && (
+          <div
+            className="prose cin-markdown-body max-w-none text-base leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: contentHtml }}
+          />
+        )}
 
         <footer className="mt-8 pt-4 border-t border-[var(--cin-separator)] flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs text-[var(--cin-fg-subtle)]">
@@ -86,7 +123,7 @@ export default function ArticleWindow({ post }: ArticleWindowProps) {
               className="cin-btn cin-btn-sm cin-btn-flat text-xs"
               title="Copiar link do artigo"
             >
-              {copied ? "Link copiado!" : "Copiar link"}
+              {copied ? 'Link copiado!' : 'Copiar link'}
             </button>
             <a
               href={sharePath}
@@ -101,7 +138,7 @@ export default function ArticleWindow({ post }: ArticleWindowProps) {
         </footer>
 
         <div className="cin-box p-4 md:p-6 mt-4 bg-[var(--cin-bg-surface)] rounded-lg">
-          {React.createElement("cin-giscus", { className: "block w-full" })}
+          {React.createElement('cin-giscus', { className: 'block w-full' })}
         </div>
       </div>
     </div>

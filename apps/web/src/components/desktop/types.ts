@@ -4,8 +4,6 @@ export interface BlogPostData {
   description: string;
   pubDate: string;
   heroImage?: string;
-  body?: string;
-  html?: string;
 }
 
 export type WindowType =

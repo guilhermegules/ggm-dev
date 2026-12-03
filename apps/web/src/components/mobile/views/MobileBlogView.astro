@@ -1,11 +1,4 @@
 ---
-import type { BlogPostData } from "../../desktop/types";
-
-interface Props {
-  posts: BlogPostData[];
-}
-
-const { posts } = Astro.props;
 ---
 
 <div class="space-y-4 pb-24" data-mobile-blog-view>
@@ -23,7 +16,7 @@ const { posts } = Astro.props;
         </div>
       </div>
       <span class="cin-badge text-xs flex-shrink-0" data-mobile-blog-count>
-        {posts.length} {posts.length === 1 ? "artigo" : "artigos"}
+        0 artigos
       </span>
     </div>
 
@@ -49,11 +42,15 @@ const { posts } = Astro.props;
   </div>
 
   <div
+    data-mobile-blog-status
+    class="text-center py-8 text-sm text-[var(--cin-fg-dim)]"
+  >
+    Carregando artigos...
+  </div>
+
+  <div
     data-mobile-blog-empty
-    class:list={[
-      "cin-box p-8 rounded-2xl bg-[var(--cin-bg-surface)] border border-[var(--cin-border)] text-center space-y-2",
-      { hidden: posts.length > 0 },
-    ]}
+    class="cin-box p-8 rounded-2xl bg-[var(--cin-bg-surface)] border border-[var(--cin-border)] text-center space-y-2 hidden"
   >
     <span class="text-3xl block">🔍</span>
     <h2 class="text-sm font-bold text-[var(--cin-fg-base)] m-0">
@@ -73,54 +70,70 @@ const { posts } = Astro.props;
 
   <div
     data-mobile-blog-grid
-    class:list={[
-      "grid grid-cols-1 md:grid-cols-2 gap-3.5",
-      { hidden: posts.length === 0 },
-    ]}
-  >
-    {
-      posts.map((post) => (
-        <a
-          href={`/blog/${post.id}`}
-          data-mobile-post-card
-          data-search-text={`${post.title} ${post.description} ${post.id}`.toLowerCase()}
-          class="cin-box p-4 sm:p-5 rounded-2xl bg-[var(--cin-bg-surface)] border border-[var(--cin-border)] hover:border-[var(--cin-accent)] hover:shadow-sm transition-all flex flex-col justify-between text-inherit no-underline group"
-        >
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="cin-badge text-[11px] py-0.5 px-2.5">
-                {post.pubDate}
-              </span>
-              <span class="text-[11px] font-mono text-[var(--cin-fg-dim)] truncate max-w-[120px]">
-                {post.id}
-              </span>
-            </div>
-
-            <h2 class="text-base font-bold text-[var(--cin-fg-base)] group-hover:text-[var(--cin-accent)] transition-colors line-clamp-2 mb-2 leading-snug">
-              {post.title}
-            </h2>
-
-            <p class="text-xs sm:text-sm text-[var(--cin-fg-dim)] line-clamp-3 leading-relaxed m-0">
-              {post.description}
-            </p>
-          </div>
-
-          <div class="mt-4 pt-3 border-t border-[var(--cin-separator)] flex items-center justify-between">
-            <span class="text-xs font-semibold text-[var(--cin-accent)] group-hover:underline flex items-center gap-1">
-              <span>Ler artigo</span>
-              <span class="group-hover:translate-x-1 transition-transform">→</span>
-            </span>
-            <span class="text-[11px] text-[var(--cin-fg-dim)]">
-              Publicação técnica
-            </span>
-          </div>
-        </a>
-      ))
-    }
-  </div>
+    class="grid grid-cols-1 md:grid-cols-2 gap-3.5 hidden"
+  ></div>
 </div>
 
 <script>
+  import { postsApi } from "../../../utils/api";
+  import { toBlogPostDataList } from "../../../utils/post_adapter";
+  import type { BlogPostData } from "../../desktop/types";
+
+  function createPostCard(post: BlogPostData): HTMLAnchorElement {
+    const link = document.createElement("a");
+    link.href = `/blog/${encodeURIComponent(post.id)}`;
+    link.dataset.mobilePostCard = "";
+    link.dataset.searchText =
+      `${post.title} ${post.description} ${post.id}`.toLowerCase();
+    link.className =
+      "cin-box p-4 sm:p-5 rounded-2xl bg-[var(--cin-bg-surface)] border border-[var(--cin-border)] hover:border-[var(--cin-accent)] hover:shadow-sm transition-all flex flex-col justify-between text-inherit no-underline group";
+
+    const body = document.createElement("div");
+
+    const meta = document.createElement("div");
+    meta.className = "flex items-center justify-between gap-2 mb-2";
+
+    const date = document.createElement("span");
+    date.className = "cin-badge text-[11px] py-0.5 px-2.5";
+    date.textContent = post.pubDate;
+
+    const slug = document.createElement("span");
+    slug.className =
+      "text-[11px] font-mono text-[var(--cin-fg-dim)] truncate max-w-[120px]";
+    slug.textContent = post.id;
+
+    meta.append(date, slug);
+
+    const title = document.createElement("h2");
+    title.className =
+      "text-base font-bold text-[var(--cin-fg-base)] group-hover:text-[var(--cin-accent)] transition-colors line-clamp-2 mb-2 leading-snug";
+    title.textContent = post.title;
+
+    const description = document.createElement("p");
+    description.className =
+      "text-xs sm:text-sm text-[var(--cin-fg-dim)] line-clamp-3 leading-relaxed m-0";
+    description.textContent = post.description;
+
+    body.append(meta, title, description);
+
+    const footer = document.createElement("div");
+    footer.className =
+      "mt-4 pt-3 border-t border-[var(--cin-separator)] flex items-center justify-between";
+
+    const readMore = document.createElement("span");
+    readMore.className =
+      "text-xs font-semibold text-[var(--cin-accent)] group-hover:underline flex items-center gap-1";
+    readMore.innerHTML = "<span>Ler artigo</span><span>→</span>";
+
+    const kind = document.createElement("span");
+    kind.className = "text-[11px] text-[var(--cin-fg-dim)]";
+    kind.textContent = "Publicação técnica";
+
+    footer.append(readMore, kind);
+    link.append(body, footer);
+    return link;
+  }
+
   function initMobileBlogViews() {
     document.querySelectorAll<HTMLElement>("[data-mobile-blog-view]").forEach((root) => {
       if (root.dataset.initialized === "true") return;
@@ -180,6 +193,61 @@ const { posts } = Astro.props;
     });
   }
 
-  initMobileBlogViews();
-  document.addEventListener("astro:page-load", initMobileBlogViews);
+  function updateBottomBarCount(count: number): void {
+    const badge = document.querySelector<HTMLElement>("[data-mobile-blog-badge]");
+    if (!badge) return;
+
+    if (count > 0) {
+      badge.textContent = String(count);
+      badge.classList.remove("hidden");
+      badge.classList.add("flex");
+    } else {
+      badge.classList.add("hidden");
+      badge.classList.remove("flex");
+    }
+  }
+
+  async function loadMobilePosts(root: HTMLElement): Promise<void> {
+    if (root.dataset.postsLoaded === "true") return;
+    root.dataset.postsLoaded = "true";
+
+    const statusEl = root.querySelector<HTMLElement>("[data-mobile-blog-status]");
+    const gridBox = root.querySelector<HTMLElement>("[data-mobile-blog-grid]");
+    const emptyBox = root.querySelector<HTMLElement>("[data-mobile-blog-empty]");
+    const countBadge = root.querySelector<HTMLElement>("[data-mobile-blog-count]");
+
+    try {
+      const data = await postsApi.list();
+      const posts = toBlogPostDataList(data.posts);
+
+      if (gridBox) {
+        gridBox.replaceChildren(...posts.map(createPostCard));
+        gridBox.classList.toggle("hidden", posts.length === 0);
+      }
+
+      if (countBadge) {
+        countBadge.textContent = `${posts.length} ${posts.length === 1 ? "artigo" : "artigos"}`;
+      }
+
+      statusEl?.classList.add("hidden");
+      emptyBox?.classList.toggle("hidden", posts.length > 0);
+      updateBottomBarCount(posts.length);
+      initMobileBlogViews();
+    } catch {
+      if (statusEl) {
+        statusEl.textContent = "Não foi possível carregar os artigos.";
+      }
+    }
+  }
+
+  function bootMobilePosts(): void {
+    document
+      .querySelectorAll<HTMLElement>("[data-mobile-blog-view]")
+      .forEach((root) => {
+        void loadMobilePosts(root);
+      });
+  }
+
+  bootMobilePosts();
+  document.addEventListener("astro:page-load", bootMobilePosts);
 </script>

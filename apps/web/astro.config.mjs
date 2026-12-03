@@ -12,7 +12,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://example.com',
+  site: process.env.SITE_URL || 'https://ggm-dev-blog.web.app',
   output: 'static',
   integrations: [mdx(), sitemap(), react()],
   vite: {

@@ -1,5 +1,4 @@
 ---
-import type { BlogPostData } from "../desktop/types";
 import MobileHeader from "./MobileHeader.astro";
 import MobileBottomBar, { type MobileTab } from "./MobileBottomBar.astro";
 import MobileAboutView from "./views/MobileAboutView.astro";
@@ -8,7 +7,6 @@ import MobileLinksView from "./views/MobileLinksView.astro";
 import MobileSettingsView from "./views/MobileSettingsView.astro";
 
 interface Props {
-  posts: BlogPostData[];
   initialTab?: MobileTab;
 }
 
@@ -19,7 +17,7 @@ const TAB_TITLES: Record<MobileTab, string> = {
   settings: "Ajustes do Sistema",
 };
 
-const { posts, initialTab = "about" } = Astro.props;
+const { initialTab = "about" } = Astro.props;
 ---
 
 <div
@@ -31,10 +29,10 @@ const { posts, initialTab = "about" } = Astro.props;
 
   <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-20">
     <div data-mobile-tab-panel="about" class:list={[{ hidden: initialTab !== "about" }]}>
-      <MobileAboutView posts={posts} />
+      <MobileAboutView />
     </div>
     <div data-mobile-tab-panel="blog" class:list={[{ hidden: initialTab !== "blog" }]}>
-      <MobileBlogView posts={posts} />
+      <MobileBlogView />
     </div>
     <div data-mobile-tab-panel="links" class:list={[{ hidden: initialTab !== "links" }]}>
       <MobileLinksView />
@@ -44,7 +42,7 @@ const { posts, initialTab = "about" } = Astro.props;
     </div>
   </main>
 
-  <MobileBottomBar activeTab={initialTab} blogCount={posts.length} />
+  <MobileBottomBar activeTab={initialTab} />
 </div>
 
 <script>

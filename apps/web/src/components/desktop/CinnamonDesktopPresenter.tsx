@@ -3,11 +3,14 @@ import type { BlogPostData, WindowItem } from "./types";
 import WindowFrame from "./WindowFrame";
 import TerminalContainer from "./TerminalWindow";
 import ArticleWindow from "./ArticleWindow";
+import BlogWindow from "./BlogWindow";
+import type { PostsLoadStatus } from "./hooks/usePosts";
 
 interface CinnamonDesktopPresenterProps {
   windows: WindowItem[];
   activeWindowId: string;
   posts: BlogPostData[];
+  status: PostsLoadStatus;
   isMenuOpen: boolean;
   menuSearch: string;
   clockTime: string;
@@ -20,7 +23,6 @@ interface CinnamonDesktopPresenterProps {
   } | null;
   desktopShortcuts?: React.ReactNode;
   aboutWindow?: React.ReactNode;
-  blogWindow?: React.ReactNode;
   settingsWindow?: React.ReactNode;
   linksWindow?: React.ReactNode;
   onBringToFront: (winId: string) => void;
@@ -58,6 +60,7 @@ export default function CinnamonDesktopPresenter({
   windows,
   activeWindowId,
   posts,
+  status,
   isMenuOpen,
   menuSearch,
   clockTime,
@@ -65,7 +68,6 @@ export default function CinnamonDesktopPresenter({
   notification,
   desktopShortcuts,
   aboutWindow,
-  blogWindow,
   settingsWindow,
   linksWindow,
   onBringToFront,
@@ -144,7 +146,13 @@ export default function CinnamonDesktopPresenter({
                   onOpenPost={onOpenPost}
                 />
               )}
-              {win.type === "blog" && blogWindow}
+              {win.type === "blog" && (
+                <BlogWindow
+                  posts={posts}
+                  status={status}
+                  onOpenPost={onOpenPost}
+                />
+              )}
               {win.type === "settings" && settingsWindow}
               {win.type === "links" && linksWindow}
               {win.type === "post" && win.postData && (

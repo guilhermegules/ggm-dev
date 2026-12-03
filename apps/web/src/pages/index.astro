@@ -1,14 +1,10 @@
 ---
 import DesktopLayout from "@layouts/DesktopLayout.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
-import { getBlogPosts } from "../utils/posts";
-
-const posts = await getBlogPosts();
 ---
 
 <DesktopLayout
   title={SITE_TITLE}
   description={SITE_DESCRIPTION}
-  posts={posts}
   seoHeading="Guilherme Gules Moreira"
 />

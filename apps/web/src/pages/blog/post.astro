@@ -74,7 +74,7 @@ import { SITE_DESCRIPTION } from "../../consts";
     <script>
       import DOMPurify from "dompurify";
       import { marked } from "marked";
-      import type { BlogPost } from "@blog/shared";
+      import { postsApi } from "../../utils/api";
       import { extractSlugFromLocation, formatPostDate } from "../../utils/blog_helpers";
 
       const statusEl = document.getElementById("post-status");
@@ -103,17 +103,12 @@ import { SITE_DESCRIPTION } from "../../consts";
         }
 
         try {
-          const response = await fetch(`/api/posts?slug=${encodeURIComponent(slug)}`);
-          if (response.status === 404) {
+          const post = await postsApi.getBySlug(slug);
+          if (!post) {
             showError("Artigo não encontrado.");
             return;
           }
-          if (!response.ok) {
-            showError("Não foi possível carregar o artigo no momento.");
-            return;
-          }
 
-          const post = (await response.json()) as BlogPost;
           document.title = `${post.title} • Guilherme Gules`;
 
           if (titlebarEl) {
