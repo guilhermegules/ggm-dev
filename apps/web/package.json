@@ -4,7 +4,6 @@
   "version": "1.2.0",
   "scripts": {
     "dev": "astro dev",
-    "sync": "tsx scripts/sync.ts",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",

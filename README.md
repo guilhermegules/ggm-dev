@@ -7,7 +7,8 @@ It showcases projects, shares blog posts, and serves as a hub for personal brand
 ## 🚀 Features
 
 - Astro for ultra-fast performance
-- Markdown for easy blog post writing
+- Notion-backed blog served by the `getPosts` Firebase Function
+- Client-side posts cache with stale-while-revalidate
 - Responsive design for all devices
 - SEO-friendly setup
 - Dark/Light mode [Under construction]
@@ -53,15 +54,23 @@ It showcases projects, shares blog posts, and serves as a hub for personal brand
 ├── src/
 │   ├── components/   # Reusable UI components
 │   ├── layouts/      # Page layouts (e.g., BlogLayout, BaseLayout)
-│   ├── pages/        # Pages and routes (e.g., index.astro, blog.astro)
-│   ├── content/      # Markdown files for blog posts and projects
+│   ├── pages/        # Pages and routes (e.g., index.astro, blog/index.astro)
 │   ├── styles/       # Global and component styles
-│   └── utils/        # Utilities
+│   └── utils/        # Utilities (including the typed posts API client)
 ├── astro.config.mjs  # Astro configuration
 ├── package.json      # Project metadata and scripts
 └── README.md         # This file
 
 ```
+
+## 🔌 Environment
+
+Copy `.env.example` and set:
+
+- `SITE_URL` — canonical site URL used by RSS and the sitemap.
+- `API_BASE_URL` — absolute `getPosts` URL used only at build time for RSS.
+
+The browser always calls the same-origin `/api/posts` rewrite.
 
 ## 📑 Build for Production
 
