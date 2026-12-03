@@ -193,7 +193,10 @@ describe('handleGetPostsRequest', () => {
     await handleGetPostsRequest(req, res, service);
 
     assert.equal(res.statusCode, 200);
-    assert.equal(res.headers['Cache-Control'], 'public, max-age=60, s-maxage=120');
+    assert.equal(
+      res.headers['Cache-Control'],
+      'public, max-age=300, s-maxage=600, stale-while-revalidate=86400',
+    );
     const body = res.body as { posts: Array<{ slug: string; content?: string }> };
     assert.equal(body.posts.length, 2);
     assert.equal(body.posts[0].slug, 'first-post');
@@ -248,7 +251,10 @@ describe('handleGetPostsRequest', () => {
     await handleGetPostsRequest(req, res, service);
 
     assert.equal(res.statusCode, 200);
-    assert.equal(res.headers['Cache-Control'], 'public, max-age=60, s-maxage=120');
+    assert.equal(
+      res.headers['Cache-Control'],
+      'public, max-age=300, s-maxage=600, stale-while-revalidate=86400',
+    );
     const body = res.body as { slug: string; content?: string };
     assert.equal(body.slug, 'hello');
     assert.equal(body.content, '# Hello\n\nBody');

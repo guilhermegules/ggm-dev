@@ -74,7 +74,10 @@ export async function handleGetPostsRequest(
     return;
   }
 
-  res.set('Cache-Control', 'public, max-age=60, s-maxage=120');
+  res.set(
+    'Cache-Control',
+    'public, max-age=300, s-maxage=600, stale-while-revalidate=86400',
+  );
 
   try {
     const resolvedService =
