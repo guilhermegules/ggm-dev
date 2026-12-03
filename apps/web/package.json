@@ -1,0 +1,38 @@
+{
+  "name": "ggm-dev",
+  "type": "module",
+  "version": "1.2.0",
+  "scripts": {
+    "dev": "astro dev",
+    "sync": "tsx scripts/sync.ts",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "typecheck": "astro sync && tsc --noEmit",
+    "test": "tsx --test tests/blog_helpers.test.ts"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.1.6",
+    "@astrojs/react": "7.1.9",
+    "@astrojs/rss": "4.0.19",
+    "@astrojs/sitemap": "3.7.6",
+    "@blog/shared": "workspace:*",
+    "@heroicons/react": "2.2.0",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.13",
+    "cinnamon-css": "^0.0.1",
+    "dompurify": "^3.2.5",
+    "marked": "^18.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/ts-plugin": "1.11.0",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
+  }
+}

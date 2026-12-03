@@ -1,5 +1,10 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
 allowBuilds:
   esbuild: true
   sharp: true
+  '@firebase/util': false
+  protobufjs: false
 minimumReleaseAgeExclude:
   - cinnamon-css@0.0.1

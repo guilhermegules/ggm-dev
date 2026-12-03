@@ -1,0 +1,130 @@
+---
+import BaseHead from "@components/BaseHead.astro";
+import { SITE_DESCRIPTION } from "../../consts";
+---
+
+<!doctype html>
+<html lang="pt-br" data-accent="mint">
+  <head>
+    <BaseHead title="Blog • Guilherme Gules" description={SITE_DESCRIPTION} />
+  </head>
+
+  <body class="cin-body flex flex-col min-h-screen">
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <div class="mb-4 flex items-center justify-between">
+        <a href="/" class="cin-btn py-2 px-3 text-xs inline-flex items-center gap-1.5">
+          &larr; Voltar para o início
+        </a>
+      </div>
+
+      <section class="cin-window-card">
+        <header class="cin-titlebar">
+          <div class="cin-titlebar-left">
+            <span class="cin-titlebar-icon">📝</span>
+          </div>
+          <div class="cin-titlebar-center">
+            <span class="cin-titlebar-title">Blog • Artigos</span>
+          </div>
+          <div class="cin-titlebar-right">
+            <div class="cin-window-controls hidden sm:flex">
+              <a href="/" class="cin-win-btn cin-win-btn-close" aria-label="Fechar" title="Voltar para o início">
+                <svg viewBox="0 0 12 12"><path d="M3 3L9 9M9 3L3 9"></path></svg>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <div class="p-6 md:p-8 bg-[var(--cin-bg-base)]">
+          <header class="mb-6 pb-4 border-b border-[var(--cin-separator)]">
+            <h1 class="text-2xl sm:text-3xl font-bold mb-2">Blog</h1>
+            <p class="text-sm sm:text-base text-[var(--cin-fg-dim)] m-0">
+              {SITE_DESCRIPTION}
+            </p>
+          </header>
+
+          <div id="posts-status" class="text-sm text-[var(--cin-fg-dim)] py-6">
+            Carregando artigos...
+          </div>
+          <ul id="posts-list" class="space-y-4 list-none p-0 m-0 hidden"></ul>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      import type { BlogPost, PostsListResponse } from "@blog/shared";
+      import { formatPostDate } from "../../utils/blog_helpers";
+
+      const statusEl = document.getElementById("posts-status");
+      const listEl = document.getElementById("posts-list");
+
+      function renderPostItem(post: BlogPost): HTMLLIElement {
+        const li = document.createElement("li");
+        li.className = "cin-box p-4 sm:p-5 bg-[var(--cin-bg-surface)] rounded-lg border border-[var(--cin-separator)]";
+
+        const link = document.createElement("a");
+        link.href = `/blog/${encodeURIComponent(post.slug)}`;
+        link.className = "block no-underline group";
+
+        const meta = document.createElement("div");
+        meta.className = "flex flex-wrap items-center gap-2 mb-2";
+
+        const dateBadge = document.createElement("span");
+        dateBadge.className = "cin-badge";
+        dateBadge.textContent = formatPostDate(post.publishedAt);
+        meta.appendChild(dateBadge);
+
+        for (const tag of post.tags) {
+          const tagEl = document.createElement("span");
+          tagEl.className = "text-xs px-2 py-0.5 rounded bg-[var(--cin-bg-alt)] text-[var(--cin-fg-dim)]";
+          tagEl.textContent = tag;
+          meta.appendChild(tagEl);
+        }
+
+        const title = document.createElement("h2");
+        title.className = "text-lg sm:text-xl font-bold text-[var(--cin-fg-base)] group-hover:underline m-0 mb-1.5";
+        title.textContent = post.title;
+
+        const summary = document.createElement("p");
+        summary.className = "text-sm text-[var(--cin-fg-dim)] m-0 leading-relaxed";
+        summary.textContent = post.summary;
+
+        link.appendChild(meta);
+        link.appendChild(title);
+        if (post.summary) {
+          link.appendChild(summary);
+        }
+        li.appendChild(link);
+        return li;
+      }
+
+      async function loadPosts(): Promise<void> {
+        if (!statusEl || !listEl) return;
+
+        try {
+          const response = await fetch("/api/posts");
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = (await response.json()) as PostsListResponse;
+          const posts = Array.isArray(data.posts) ? data.posts : [];
+
+          if (posts.length === 0) {
+            statusEl.textContent = "Nenhum artigo publicado ainda.";
+            return;
+          }
+
+          statusEl.classList.add("hidden");
+          listEl.classList.remove("hidden");
+          for (const post of posts) {
+            listEl.appendChild(renderPostItem(post));
+          }
+        } catch {
+          statusEl.textContent = "Não foi possível carregar os artigos no momento.";
+        }
+      }
+
+      void loadPosts();
+    </script>
+  </body>
+</html>
