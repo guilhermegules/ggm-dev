@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro sync && tsc --noEmit",
-    "test": "tsx --test tests/blog_helpers.test.ts"
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.6",
