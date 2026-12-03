@@ -2,7 +2,9 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "rootDir": "src"
+    "paths": {
+      "@blog/shared": ["../../packages/shared/src/index.ts"]
+    }
   },
   "include": ["src"]
 }
